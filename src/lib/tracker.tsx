@@ -46,7 +46,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
       const { onAuthStateChanged } = await import("firebase/auth");
       const { doc, getDoc, setDoc, serverTimestamp } = await import("firebase/firestore");
       getDoc(doc(db, "catalog", "posters"))
-        .then((s) => s.exists() && setPosters(s.data().items || {}))
+        .then((s) => s.exists() && setPosters(s.data()["items"] || {}))
         .catch(() => {});
       unsub = onAuthStateChanged(auth, async (u) => {
         setUser(u);
@@ -54,7 +54,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
         if (u) {
           try {
             const snap = await getDoc(doc(db, "users", u.uid));
-            const cloud = snap.exists() ? (snap.data().progress as Progress | undefined) : undefined;
+            const cloud = snap.exists() ? (snap.data()["progress"] as Progress | undefined) : undefined;
             if (cloud && (Object.keys(cloud.w || {}).length || Object.keys(cloud.d || {}).length)) {
               setP({ d: cloud.d || {}, w: cloud.w || {}, r: cloud.r || {}, n: cloud.n || {} });
             } else {

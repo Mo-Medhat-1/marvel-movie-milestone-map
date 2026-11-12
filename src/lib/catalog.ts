@@ -19,7 +19,7 @@ export const SECTIONS: Section[] = RAW.map(([name, list], si) => ({
   name,
   ar: AR[name] ?? "إضافات",
   items: list.map((r, i) => {
-    const [t, y, e] = r.split("|");
+    const [t = "", y = "0", e = "0"] = r.split("|");
     gid++;
     return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6 };
   }),

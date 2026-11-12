@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Item } from "@/lib/catalog";
 
-export function Poster({ it, url }: { it: Item; url?: string }) {
+export function Poster({ it, url }: { it: Item; url?: string | undefined }) {
   const [err, setErr] = useState(false);
   return (
     <div className="halftone relative aspect-[2/3] overflow-hidden rounded-md bg-secondary">

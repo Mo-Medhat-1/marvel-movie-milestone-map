@@ -59,7 +59,7 @@ function AuthPage() {
     } catch (err) { toast.error(msg(err)); } finally { setBusy(false); }
   }
   async function forgot() {
-    if (!email) return toast.error("اكتب الإيميل الأول");
+    if (!email) { toast.error("اكتب الإيميل الأول"); return; }
     try {
       const { auth } = await getFirebase();
       const a = await import("firebase/auth");

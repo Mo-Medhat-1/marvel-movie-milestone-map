@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Backend is the user's own Firebase project (Auth + Firestore), loaded lazily via `src/lib/firebase.ts` in the browser only; do not add Lovable Cloud. Why: user chose Firebase and has existing data there.
+- Progress shape `users/{uid}.progress = {d,w,r,n}` and item IDs in `src/lib/catalog.ts` must stay compatible with the legacy HTML tracker. Why: preserves existing saved progress.

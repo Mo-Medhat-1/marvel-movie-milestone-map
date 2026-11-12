@@ -1,0 +1,59 @@
+import { RAW } from "./catalog-data";
+
+export type Item = { id: number; t: string; y: number; e: number; no: number; main: boolean };
+export type Section = { key: string; name: string; ar: string; items: Item[] };
+
+const AR: Record<string, string> = {
+  "Phase One - Heroes Rising": "المرحلة الأولى",
+  "Phase Two - Age of Ultron Era": "المرحلة الثانية",
+  "Phase Three - Infinity War Saga": "المرحلة الثالثة",
+  "Phase Four - Multiverse Begins": "المرحلة الرابعة",
+  "Phase Five - Multiverse Expands": "المرحلة الخامسة",
+  "Phase Six - Road to Secret Wars": "المرحلة السادسة",
+};
+
+let gid = 0;
+// IDs must stay identical to the legacy HTML tracker so saved progress keeps working.
+export const SECTIONS: Section[] = RAW.map(([name, list], si) => ({
+  key: `s${si}`,
+  name,
+  ar: AR[name] ?? "إضافات",
+  items: list.map((r, i) => {
+    const [t, y, e] = r.split("|");
+    gid++;
+    return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6 };
+  }),
+}));
+export const ALL: Item[] = SECTIONS.flatMap((s) => s.items);
+
+export type Progress = {
+  d: Record<string, 1>;
+  w: Record<string, 1>;
+  r: Record<string, 1>;
+  n: Record<string, number>;
+};
+export const freshProgress = (): Progress => ({ d: {}, w: {}, r: {}, n: {} });
+
+export const epCount = (p: Progress, it: Item) => p.n[it.id] ?? it.e;
+export const keysOf = (p: Progress, it: Item) =>
+  it.e ? Array.from({ length: epCount(p, it) }, (_, i) => `${it.id}.${i + 1}`) : [String(it.id)];
+
+export function itemStats(p: Progress, it: Item) {
+  const ks = keysOf(p, it);
+  const dn = ks.filter((k) => p.d[k]).length;
+  const wn = ks.filter((k) => p.w[k]).length;
+  return { n: ks.length, dn, wn, watched: ks.length > 0 && wn === ks.length, downloaded: ks.length > 0 && dn === ks.length };
+}
+
+export function totals(p: Progress, items: Item[] = ALL) {
+  let n = 0, d = 0, w = 0, items_w = 0, items_d = 0;
+  for (const it of items) {
+    const s = itemStats(p, it);
+    n += s.n; d += s.dn; w += s.wn;
+    if (s.watched) items_w++;
+    if (s.downloaded) items_d++;
+  }
+  return { n, d, w, items: items.length, items_w, items_d, pw: n ? Math.round((w / n) * 100) : 0, pd: n ? Math.round((d / n) * 100) : 0 };
+}
+
+export const nextUp = (p: Progress) => ALL.find((it) => !itemStats(p, it).watched);

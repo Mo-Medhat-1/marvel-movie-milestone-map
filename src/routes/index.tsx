@@ -65,7 +65,7 @@ function Index() {
           <p className="mt-3 text-center text-xs text-muted-foreground">تقدمك محفوظ على الجهاز ده بس. سجّل دخول عشان يتحفظ على حسابك.</p>
         )}
 
-        <div className="z-20 md:sticky md:top-[118px] -mx-4 mt-6 bg-background/90 px-4 py-3 backdrop-blur">
+        <div className="z-20 md:sticky md:top-[118px] -mx-3 mt-6 bg-background/90 px-3 sm:-mx-4 sm:px-4 py-3 backdrop-blur">
           <div className="relative">
             <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الفيلم أو رقمه..." className="ps-9" />

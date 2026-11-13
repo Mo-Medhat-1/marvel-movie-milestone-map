@@ -15,6 +15,8 @@ type Ctx = {
   setAll: (it: Item, t: "d" | "w", on: boolean) => void;
   markUpTo: (id: number) => void;
   adjustEps: (it: Item, delta: number) => void;
+  setRating: (it: Item, stars: number) => void;
+  setNote: (it: Item, note: string) => void;
   reset: () => void;
   signOut: () => Promise<void>;
 };
@@ -24,7 +26,7 @@ function readLocal(key: string): Progress | null {
   try {
     const x = JSON.parse(localStorage.getItem(key) || "null");
     if (!x) return null;
-    return { d: x.d || {}, w: x.w || {}, r: x.r || {}, n: x.n || {} };
+    return { d: x.d || {}, w: x.w || {}, r: x.r || {}, n: x.n || {}, s: x.s || {}, m: x.m || {} };
   } catch {
     return null;
   }
@@ -40,6 +42,10 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setP(readLocal(LOCAL) ?? freshProgress());
+    // Offline support: only on the real site, never inside the editor preview frame.
+    const inFrame = window.self !== window.top;
+    const preview = /id-preview--|lovableproject\.com|localhost/.test(location.hostname);
+    if ("serviceWorker" in navigator && !inFrame && !preview) navigator.serviceWorker.register("/sw.js").catch(() => {});
     let unsub = () => {};
     (async () => {
       const { auth, db } = await getFirebase();
@@ -56,7 +62,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
             const snap = await getDoc(doc(db, "users", u.uid));
             const cloud = snap.exists() ? (snap.data()["progress"] as Progress | undefined) : undefined;
             if (cloud && (Object.keys(cloud.w || {}).length || Object.keys(cloud.d || {}).length)) {
-              setP({ d: cloud.d || {}, w: cloud.w || {}, r: cloud.r || {}, n: cloud.n || {} });
+              setP({ d: cloud.d || {}, w: cloud.w || {}, r: cloud.r || {}, n: cloud.n || {}, s: cloud.s || {}, m: cloud.m || {} });
             } else {
               // First sign-in: carry the guest progress into the account.
               const guest = readLocal(LOCAL) ?? freshProgress();
@@ -92,7 +98,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
   const update = useCallback(
     (fn: (q: Progress) => void) =>
       setP((prev) => {
-        const q: Progress = { d: { ...prev.d }, w: { ...prev.w }, r: { ...prev.r }, n: { ...prev.n } };
+        const q: Progress = { d: { ...prev.d }, w: { ...prev.w }, r: { ...prev.r }, n: { ...prev.n }, s: { ...prev.s }, m: { ...prev.m } };
         fn(q);
         persist(q);
         return q;
@@ -112,7 +118,9 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     setAll: (it, t, on) => update((q) => keysOf(q, it).forEach((k) => toggle(q, t, k, on))),
     markUpTo: (id) => update((q) => ALL.filter((it) => it.id <= id).forEach((it) => keysOf(q, it).forEach((k) => { q.d[k] = 1; q.w[k] = 1; }))),
     adjustEps: (it, delta) => update((q) => { q.n[it.id] = Math.max(1, (q.n[it.id] ?? it.e) + delta); }),
-    reset: () => update((q) => { q.d = {}; q.w = {}; q.r = {}; q.n = {}; }),
+    setRating: (it, stars) => update((q) => { if (stars) q.s![it.id] = stars; else delete q.s![it.id]; }),
+    setNote: (it, note) => update((q) => { if (note) q.m![it.id] = note; else delete q.m![it.id]; }),
+    reset: () => update((q) => { q.d = {}; q.w = {}; q.r = {}; q.n = {}; q.s = {}; q.m = {}; }),
     signOut: async () => {
       const { auth } = await getFirebase();
       const { signOut } = await import("firebase/auth");

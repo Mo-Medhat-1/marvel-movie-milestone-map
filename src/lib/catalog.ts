@@ -31,8 +31,11 @@ export type Progress = {
   w: Record<string, 1>;
   r: Record<string, 1>;
   n: Record<string, number>;
+  // Optional extras (ignored by the legacy tracker): star rating and personal note per item.
+  s?: Record<string, number>;
+  m?: Record<string, string>;
 };
-export const freshProgress = (): Progress => ({ d: {}, w: {}, r: {}, n: {} });
+export const freshProgress = (): Progress => ({ d: {}, w: {}, r: {}, n: {}, s: {}, m: {} });
 
 export const epCount = (p: Progress, it: Item) => p.n[it.id] ?? it.e;
 export const keysOf = (p: Progress, it: Item) =>
@@ -60,3 +63,52 @@ export function totals(p: Progress, items: Item[] = ALL) {
 }
 
 export const nextUp = (p: Progress) => ALL.find((it) => !itemStats(p, it).done);
+
+// "Essential for the story" picks, by title, for viewers in a hurry.
+const ESSENTIAL = new Set([
+  "Iron Man", "Captain America The First Avenger", "The Avengers", "Captain America The Winter Soldier",
+  "Guardians of the Galaxy", "Avengers Age of Ultron", "Captain America Civil War", "Doctor Strange",
+  "Thor Ragnarok", "Black Panther", "Avengers Infinity War", "Captain Marvel", "Avengers Endgame",
+  "WandaVision", "Loki Season 1", "Spider-Man No Way Home", "Doctor Strange in the Multiverse of Madness",
+  "Loki Season 2", "The Marvels", "Deadpool & Wolverine", "Captain America Brave New World", "Thunderbolts*",
+  "Fantastic Four First Steps", "Avengers Doomsday", "Avengers Secret Wars",
+]);
+export const isEssential = (it: Item) => ESSENTIAL.has(it.t);
+
+// Release order: stable sort by year (catalog order is the story/watch order).
+export const RELEASE: Item[] = [...ALL].sort((a, b) => a.y - b.y);
+
+export const ratingOf = (p: Progress, it: Item) => p.s?.[it.id] ?? 0;
+export const noteOf = (p: Progress, it: Item) => p.m?.[it.id] ?? "";
+
+export type Achievement = { key: string; label: string; desc: string; got: boolean };
+export function achievements(p: Progress): Achievement[] {
+  const t = totals(p);
+  const ess = ALL.filter(isEssential);
+  const list: Achievement[] = [
+    { key: "first", label: "البداية", desc: "خلّصت أول عمل", got: t.items_w >= 1 },
+    { key: "ten", label: "متابع", desc: "خلّصت 10 أعمال", got: t.items_w >= 10 },
+    { key: "fifty", label: "خبير", desc: "خلّصت 50 عمل", got: t.items_w >= 50 },
+    { key: "ess", label: "فاهم القصة", desc: "خلّصت كل الأعمال المهمة", got: ess.every((it) => itemStats(p, it).done) },
+    ...SECTIONS.slice(0, 6).map((s) => ({ key: s.key, label: `خلّصت ${s.ar}`, desc: s.name, got: s.items.every((it) => itemStats(p, it).done) })),
+    { key: "all", label: "أسطورة", desc: "خلّصت كل حاجة", got: t.items_w === t.items },
+  ];
+  return list;
+}
+
+// Share code: bitset of finished item IDs, base64url. No account data leaves the link.
+export function encodeShare(p: Progress): string {
+  const bytes = new Uint8Array(Math.ceil(ALL.length / 8));
+  ALL.forEach((it) => { if (itemStats(p, it).done) bytes[it.id >> 3]! |= 1 << (it.id & 7); });
+  let s = "";
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export function decodeShare(code: string): Set<number> {
+  const out = new Set<number>();
+  try {
+    const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
+    for (let i = 0; i < bin.length; i++) for (let b = 0; b < 8; b++) if (bin.charCodeAt(i) & (1 << b)) out.add(i * 8 + b);
+  } catch {}
+  return out;
+}

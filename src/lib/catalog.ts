@@ -42,18 +42,21 @@ export function itemStats(p: Progress, it: Item) {
   const ks = keysOf(p, it);
   const dn = ks.filter((k) => p.d[k]).length;
   const wn = ks.filter((k) => p.w[k]).length;
-  return { n: ks.length, dn, wn, watched: ks.length > 0 && wn === ks.length, downloaded: ks.length > 0 && dn === ks.length };
+  const watched = ks.length > 0 && wn === ks.length;
+  const summary = !!p.r[it.id];
+  // Listening to the summary counts as finishing the item (skipped in next-up, counted in stats).
+  return { n: ks.length, dn, wn, watched, summary, done: watched || summary, downloaded: ks.length > 0 && dn === ks.length };
 }
 
 export function totals(p: Progress, items: Item[] = ALL) {
   let n = 0, d = 0, w = 0, items_w = 0, items_d = 0;
   for (const it of items) {
     const s = itemStats(p, it);
-    n += s.n; d += s.dn; w += s.wn;
-    if (s.watched) items_w++;
+    n += s.n; d += s.dn; w += s.done ? s.n : s.wn;
+    if (s.done) items_w++;
     if (s.downloaded) items_d++;
   }
   return { n, d, w, items: items.length, items_w, items_d, pw: n ? Math.round((w / n) * 100) : 0, pd: n ? Math.round((d / n) * 100) : 0 };
 }
 
-export const nextUp = (p: Progress) => ALL.find((it) => !itemStats(p, it).watched);
+export const nextUp = (p: Progress) => ALL.find((it) => !itemStats(p, it).done);

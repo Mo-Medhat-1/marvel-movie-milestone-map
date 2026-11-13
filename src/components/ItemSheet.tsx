@@ -1,4 +1,4 @@
-import { Download, Eye, Headphones, ListChecks, Minus, Plus } from "lucide-react";
+import { CircleCheck, Circle, Headphones, ListChecks, Minus, Plus } from "lucide-react";
 import { SECTIONS, itemStats, keysOf, type Item } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -21,11 +21,12 @@ export function ItemSheet({ it, onClose }: { it: Item | null; onClose: () => voi
                 <SheetDescription>{sec?.ar} · {it.y} · {it.e ? `مسلسل (${s.n} حلقة)` : "فيلم"} · #{it.no}</SheetDescription>
               </SheetHeader>
               <div className="px-4 pb-6">
-                <div className="mx-auto w-48"><Poster it={it} url={posters[it.id]} /></div>
+                <p className="mb-4 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">دي قائمة متابعة بس: علّم على اللي عندك واللي شفته. الموقع مش بيعرض أو بيحمّل أي محتوى.</p>
+                <div className="mx-auto w-40 sm:w-48"><Poster it={it} url={posters[it.id]} /></div>
                 <div className="mt-5 grid grid-cols-2 gap-2">
-                  <Button variant={s.downloaded ? "default" : "outline"} onClick={() => setAll(it, "d", !s.downloaded)}><Download /> {it.e ? `${s.dn}/${s.n}` : s.downloaded ? "تم التحميل" : "تحميل"}</Button>
-                  <Button variant={s.watched ? "default" : "outline"} onClick={() => setAll(it, "w", !s.watched)}><Eye /> {it.e ? `${s.wn}/${s.n}` : s.watched ? "تمت المشاهدة" : "مشاهدة"}</Button>
-                  <Button variant={p.r[it.id] ? "secondary" : "ghost"} onClick={() => setKey("r", String(it.id), !p.r[it.id])}><Headphones /> سمعت الملخص</Button>
+                  <Button role="checkbox" aria-checked={s.downloaded} variant={s.downloaded ? "secondary" : "outline"} onClick={() => setAll(it, "d", !s.downloaded)}>{s.downloaded ? <CircleCheck className="text-info" /> : <Circle />} عندي{it.e ? ` ${s.dn}/${s.n}` : ""}</Button>
+                  <Button role="checkbox" aria-checked={s.watched} variant={s.watched ? "secondary" : "outline"} onClick={() => setAll(it, "w", !s.watched)}>{s.watched ? <CircleCheck className="text-primary" /> : <Circle />} شفته{it.e ? ` ${s.wn}/${s.n}` : ""}</Button>
+                  <Button role="checkbox" aria-checked={s.summary} variant={s.summary ? "secondary" : "outline"} onClick={() => setKey("r", String(it.id), !s.summary)}>{s.summary ? <CircleCheck className="text-accent" /> : <Headphones />} سمعت الملخص</Button>
                   <Button variant="ghost" onClick={() => { markUpTo(it.id); onClose(); }}><ListChecks /> علّم لحد هنا</Button>
                 </div>
                 {it.e > 0 && (
@@ -40,10 +41,10 @@ export function ItemSheet({ it, onClose }: { it: Item | null; onClose: () => voi
                     </div>
                     <ul className="divide-y rounded-md border">
                       {keysOf(p, it).map((k, i) => (
-                        <li key={k} className="flex items-center gap-4 px-3 py-2 text-sm">
-                          <span className="flex-1">الحلقة {i + 1}</span>
-                          <label className="flex items-center gap-1.5 text-info"><Checkbox checked={!!p.d[k]} onCheckedChange={(v) => setKey("d", k, !!v)} /> تحميل</label>
-                          <label className="flex items-center gap-1.5 text-primary"><Checkbox checked={!!p.w[k]} onCheckedChange={(v) => setKey("w", k, !!v)} /> مشاهدة</label>
+                        <li key={k} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm">
+                          <span className="min-w-20 flex-1">الحلقة {i + 1}</span>
+                          <label className="flex items-center gap-1.5 text-info"><Checkbox checked={!!p.d[k]} onCheckedChange={(v) => setKey("d", k, !!v)} /> عندي</label>
+                          <label className="flex items-center gap-1.5 text-primary"><Checkbox checked={!!p.w[k]} onCheckedChange={(v) => setKey("w", k, !!v)} /> شفتها</label>
                         </li>
                       ))}
                     </ul>

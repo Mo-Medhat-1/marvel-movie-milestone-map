@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { TrackerProvider } from "../lib/tracker";
 import { Toaster } from "../components/ui/sonner";
+import { SiteFooter } from "../components/SiteFooter";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -107,10 +108,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+const THEME_BOOT = `try{if(localStorage.getItem("marvel_theme")==="light"){var c=document.documentElement.classList;c.remove("dark");c.add("light")}}catch(e){}`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className="dark">
+    <html lang="ar" dir="rtl" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <HeadContent />
       </head>
       <body>
@@ -129,6 +133,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <TrackerProvider>
         <Outlet />
+        <SiteFooter />
         <Toaster position="top-center" />
       </TrackerProvider>
     </QueryClientProvider>

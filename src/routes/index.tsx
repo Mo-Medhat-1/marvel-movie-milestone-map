@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
 });
 
 const FILTERS = [
-  ["all", "الكل"], ["m", "أفلام"], ["s", "مسلسلات"], ["u", "لسه متشافش"], ["dnw", "اتحمل ومتشافش"], ["nd", "لسه متحملش"],
+  ["all", "الكل"], ["m", "أفلام"], ["s", "مسلسلات"], ["u", "لسه مخلصتوش"], ["dnw", "عندي ومخلصتوش"], ["nd", "مش عندي"],
 ] as const;
 type F = (typeof FILTERS)[number][0];
 
@@ -40,8 +40,8 @@ function Index() {
       if (qs && !it.t.toLowerCase().includes(qs) && !(it.main && String(it.no) === qs)) return false;
       if (f === "m" && it.e) return false;
       if (f === "s" && !it.e) return false;
-      if (f === "u" && s.watched) return false;
-      if (f === "dnw" && !(s.downloaded && !s.watched)) return false;
+      if (f === "u" && s.done) return false;
+      if (f === "dnw" && !(s.downloaded && !s.done)) return false;
       if (f === "nd" && s.downloaded) return false;
       return true;
     };
@@ -50,22 +50,22 @@ function Index() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-20">
+      <main className="mx-auto max-w-7xl px-3 pb-12 sm:px-4">
         {next && (
-          <section className="mt-6 flex flex-wrap items-center gap-4 rounded-xl border border-primary/40 bg-card p-4 glow">
-            <div className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground"><Play /></div>
-            <div className="flex-1">
+          <section className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl sm:flex sm:gap-4 border border-primary/40 bg-card p-4 glow">
+            <div className="flex size-10 shrink-0 items-center sm:size-12 justify-center rounded-full bg-primary text-primary-foreground"><Play /></div>
+            <div className="min-w-0 flex-1">
               <div className="text-xs text-muted-foreground">كمّل من هنا</div>
-              <div className="font-display text-2xl tracking-wide" dir="ltr">{next.t} <span className="text-muted-foreground">({next.y})</span></div>
+              <div className="truncate font-display text-xl sm:text-2xl tracking-wide" dir="ltr">{next.t} <span className="text-muted-foreground">({next.y})</span></div>
             </div>
-            <Button onClick={() => setOpen(next)}>افتح</Button>
+            <Button className="col-span-2 sm:col-auto" onClick={() => setOpen(next)}>افتح التفاصيل</Button>
           </section>
         )}
         {ready && !user && (
           <p className="mt-3 text-center text-xs text-muted-foreground">تقدمك محفوظ على الجهاز ده بس. سجّل دخول عشان يتحفظ على حسابك.</p>
         )}
 
-        <div className="sticky top-[118px] z-20 -mx-4 mt-6 bg-background/90 px-4 py-3 backdrop-blur">
+        <div className="z-20 md:sticky md:top-[118px] -mx-4 mt-6 bg-background/90 px-4 py-3 backdrop-blur">
           <div className="relative">
             <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الفيلم أو رقمه..." className="ps-9" />
@@ -84,14 +84,14 @@ function Index() {
           return (
             <section key={sec.key} id={sec.key} className="mt-10">
               <div className="mb-4 flex items-end gap-4 border-s-4 border-primary ps-3">
-                <span className="font-display text-5xl leading-none text-primary/30">{i < 6 ? String(i + 1).padStart(2, "0") : "+"}</span>
-                <div className="flex-1">
+                <span className="shrink-0 font-display text-4xl sm:text-5xl leading-none text-primary/30">{i < 6 ? String(i + 1).padStart(2, "0") : "+"}</span>
+                <div className="min-w-0 flex-1">
                   <div className="text-xs text-muted-foreground">{sec.ar}</div>
-                  <h2 className="font-display text-xl tracking-wide sm:text-2xl" dir="ltr">{sec.name}</h2>
+                  <h2 className="truncate font-display text-lg tracking-wide sm:text-2xl" dir="ltr">{sec.name}</h2>
                 </div>
-                <div className="text-end text-sm"><b className="text-primary">{t.pw}%</b><div className="text-xs text-muted-foreground">{t.items_w}/{t.items}</div></div>
+                <div className="shrink-0 text-end text-sm"><b className="text-primary">{t.pw}%</b><div className="text-xs text-muted-foreground">{t.items_w}/{t.items}</div></div>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {items.map((it) => <ItemCard key={it.id} it={it} onOpen={() => setOpen(it)} />)}
               </div>
             </section>

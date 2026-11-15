@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL, freshProgress, nextUp, totals } from "@/lib/catalog";
+import { ALL, RELEASE, achievements, decodeShare, encodeShare, freshProgress, isEssential, nextUp, totals } from "@/lib/catalog";
 
 describe("summary counts as done", () => {
   it("skips an item marked as summary-heard in next-up", () => {
@@ -15,6 +15,35 @@ describe("summary counts as done", () => {
 });
 
 describe("new features", () => {
+  it("release order preserves all legacy IDs and sorts by year", () => {
+    expect(RELEASE.map((item) => item.y)).toEqual(ALL.map((item) => item.y).sort((a, b) => a - b));
+    expect(RELEASE.map((item) => item.id).sort((a, b) => a - b)).toEqual(ALL.map((item) => item.id));
+  });
+  it("marks Iron Man essential but not The Incredible Hulk", () => {
+    expect(ALL.filter(isEssential).some((item) => item.t === "Iron Man")).toBe(true);
+    expect(ALL.filter(isEssential).some((item) => item.t === "The Incredible Hulk")).toBe(false);
+  });
+  it("sharing excludes ratings and private notes", () => {
+    const p = freshProgress();
+    p.r[0] = 1;
+    const before = encodeShare(p);
+    p.s = { 0: 5 }; p.m = { 0: "private note" };
+    expect(encodeShare(p)).toBe(before);
+    expect([...decodeShare(before)]).toEqual([0]);
+  });
+  it("invalid share codes cannot include nonexistent catalog IDs", () => {
+    expect(decodeShare("%%%").size).toBe(0);
+    expect([...decodeShare(btoa(String.fromCharCode(255).repeat(Math.ceil(ALL.length / 8))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""))].every((id) => id < ALL.length)).toBe(true);
+  });
+  it("ten-item badge unlocks at ten finished works, including summaries", () => {
+    const p = freshProgress();
+    ALL.slice(0, 9).forEach((item) => { p.r[item.id] = 1; });
+    expect(achievements(p).find((badge) => badge.key === "ten")?.got).toBe(false);
+    const tenth = ALL[9];
+    if (!tenth) throw new Error("Missing tenth item");
+    p.r[tenth.id] = 1;
+    expect(achievements(p).find((badge) => badge.key === "ten")?.got).toBe(true);
+  });
   it("share link round-trips finished items", async () => {
     const { encodeShare, decodeShare } = await import("@/lib/catalog");
     const p = freshProgress();

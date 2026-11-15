@@ -14,6 +14,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "سجّل دخول بالإيميل أو جوجل عشان تقدمك يتحفظ على كل أجهزتك." },
       { property: "og:title", content: "تسجيل الدخول | Marvel Tracker" },
       { property: "og:description", content: "احفظ تقدمك في عالم مارفل." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuthPage,

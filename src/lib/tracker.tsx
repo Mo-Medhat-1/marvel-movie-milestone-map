@@ -61,7 +61,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
           try {
             const snap = await getDoc(doc(db, "users", u.uid));
             const cloud = snap.exists() ? (snap.data()["progress"] as Progress | undefined) : undefined;
-            if (cloud && (Object.keys(cloud.w || {}).length || Object.keys(cloud.d || {}).length)) {
+            if (cloud) {
               setP({ d: cloud.d || {}, w: cloud.w || {}, r: cloud.r || {}, n: cloud.n || {}, s: cloud.s || {}, m: cloud.m || {} });
             } else {
               // First sign-in: carry the guest progress into the account.
@@ -118,8 +118,8 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     setAll: (it, t, on) => update((q) => keysOf(q, it).forEach((k) => toggle(q, t, k, on))),
     markUpTo: (id) => update((q) => ALL.filter((it) => it.id <= id).forEach((it) => keysOf(q, it).forEach((k) => { q.d[k] = 1; q.w[k] = 1; }))),
     adjustEps: (it, delta) => update((q) => { q.n[it.id] = Math.max(1, (q.n[it.id] ?? it.e) + delta); }),
-    setRating: (it, stars) => update((q) => { if (stars) q.s![it.id] = stars; else delete q.s![it.id]; }),
-    setNote: (it, note) => update((q) => { if (note) q.m![it.id] = note; else delete q.m![it.id]; }),
+    setRating: (it, stars) => update((q) => { q.s ??= {}; const value = Math.max(0, Math.min(5, Math.round(stars))); if (value) q.s[it.id] = value; else delete q.s[it.id]; }),
+    setNote: (it, note) => update((q) => { q.m ??= {}; if (note) q.m[it.id] = note; else delete q.m[it.id]; }),
     reset: () => update((q) => { q.d = {}; q.w = {}; q.r = {}; q.n = {}; q.s = {}; q.m = {}; }),
     signOut: async () => {
       const { auth } = await getFirebase();

@@ -31,3 +31,6 @@ use the editor.
 
 - Backend is the user's own Firebase project (Auth + Firestore), loaded lazily via `src/lib/firebase.ts` in the browser only; do not add Lovable Cloud. Why: user chose Firebase and has existing data there.
 - Progress shape `users/{uid}.progress = {d,w,r,n}` and item IDs in `src/lib/catalog.ts` must stay compatible with the legacy HTML tracker. Why: preserves existing saved progress.
+- Share progress through the browser-safe catalog bitset and a read-only /share route; exclude notes, ratings and account identifiers to protect private data.
+- Keep installation prompts in InstallButton and cache only app assets, public navigation and poster/font media in the service worker; never cache account API traffic.
+- Release mode groups the existing stable year-sorted catalog by year, not exact release date; the source catalog has only release years.

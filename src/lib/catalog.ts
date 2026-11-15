@@ -99,7 +99,7 @@ export function achievements(p: Progress): Achievement[] {
 // Share code: bitset of finished item IDs, base64url. No account data leaves the link.
 export function encodeShare(p: Progress): string {
   const bytes = new Uint8Array(Math.ceil(ALL.length / 8));
-  ALL.forEach((it) => { if (itemStats(p, it).done) bytes[it.id >> 3]! |= 1 << (it.id & 7); });
+  ALL.forEach((it) => { if (itemStats(p, it).done) { const index = it.id >> 3; bytes[index] = (bytes[index] ?? 0) | (1 << (it.id & 7)); } });
   let s = "";
   bytes.forEach((b) => (s += String.fromCharCode(b)));
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -107,8 +107,9 @@ export function encodeShare(p: Progress): string {
 export function decodeShare(code: string): Set<number> {
   const out = new Set<number>();
   try {
+    if (!/^[A-Za-z0-9_-]+$/.test(code) || code.length > Math.ceil(ALL.length / 8) * 2) return out;
     const bin = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
-    for (let i = 0; i < bin.length; i++) for (let b = 0; b < 8; b++) if (bin.charCodeAt(i) & (1 << b)) out.add(i * 8 + b);
+    for (let i = 0; i < bin.length; i++) for (let b = 0; b < 8; b++) if (i * 8 + b < ALL.length && bin.charCodeAt(i) & (1 << b)) out.add(i * 8 + b);
   } catch {}
   return out;
 }

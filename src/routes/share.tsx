@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CircleCheck, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/share")({
-  validateSearch: (search: Record<string, unknown>) => ({ code: typeof search.code === "string" ? search.code : "" }),
+  validateSearch: (search: Record<string, unknown>) => ({ code: typeof search["code"] === "string" ? search["code"] : "" }),
   head: () => ({ meta: [
     { title: "تقدم صديقك | Marvel Tracker" },
     { name: "description", content: "الأعمال التي أتمها صديقك في عالم مارفل، بدون بيانات حسابه أو ملاحظاته." },
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/share")({
 function SharePage() {
   const { code } = Route.useSearch();
   const { posters } = useTracker();
-  const finished = ALL.filter((it) => decodeShare(code).has(it.id));
+  const ids = decodeShare(code);
+  const finished = ALL.filter((it) => ids.has(it.id));
   return <main className="mx-auto min-h-screen max-w-6xl px-4 py-8">
     <Button asChild variant="ghost"><Link to="/"><ArrowRight /> قائمتي</Link></Button>
     <div className="my-8 border-b pb-6">

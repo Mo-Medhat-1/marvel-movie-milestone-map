@@ -5,6 +5,7 @@ import { getFirebase } from "@/lib/firebase";
 import { useTracker } from "@/lib/tracker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Logo } from "@/components/Logo";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/auth")({
@@ -27,6 +28,7 @@ const ERR: Record<string, string> = {
   "auth/weak-password": "الباسورد لازم 6 حروف على الأقل",
   "auth/invalid-email": "الإيميل مش صحيح",
   "auth/popup-closed-by-user": "اتقفلت نافذة جوجل",
+  "auth/network-request-failed": "مش قادرين نوصل لجوجل من شبكتك. جرّب شبكة تانية أو سجّل بالإيميل",
   "auth/unauthorized-domain": "الدومين ده مش مضاف في إعدادات Firebase",
 };
 const msg = (e: unknown) => ERR[(e as { code?: string }).code ?? ""] ?? "حصل خطأ، جرّب تاني";
@@ -57,7 +59,15 @@ function AuthPage() {
     try {
       const { auth } = await getFirebase();
       const a = await import("firebase/auth");
-      await a.signInWithPopup(auth, new a.GoogleAuthProvider());
+      const provider = new a.GoogleAuthProvider();
+      try {
+        await a.signInWithPopup(auth, provider);
+      } catch (err) {
+        const code = (err as { code?: string }).code;
+        // Popup blocked by the browser: fall back to a full-page redirect.
+        if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") await a.signInWithRedirect(auth, provider);
+        else throw err;
+      }
     } catch (err) { toast.error(msg(err)); } finally { setBusy(false); }
   }
   async function forgot() {
@@ -73,10 +83,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-xl border bg-card p-6 glow">
-        <Link to="/" className="mb-6 flex justify-center gap-2">
-          <span className="rounded-sm bg-primary px-2 font-display text-3xl text-primary-foreground">MARVEL</span>
-          <span className="font-display text-3xl">TRACKER</span>
-        </Link>
+        <Logo size="lg" className="mb-6 justify-center" />
         <h1 className="text-center text-xl font-bold">{mode === "in" ? "تسجيل الدخول" : "إنشاء حساب"}</h1>
         <p className="mb-5 text-center text-sm text-muted-foreground">تقدمك هيتحفظ ويتزامن على كل أجهزتك</p>
 

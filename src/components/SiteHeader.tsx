@@ -3,6 +3,7 @@ import { BarChart3, Moon, Sun, LogIn, LogOut, RotateCcw, User } from "lucide-rea
 import { useTracker } from "@/lib/tracker";
 import { useTheme } from "@/lib/theme";
 import { totals } from "@/lib/catalog";
+import { Logo } from "./Logo";
 import { ProgressBar } from "./ProgressBar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -15,10 +16,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b-2 border-primary bg-background/90 backdrop-blur">
       <div className="mx-auto max-w-7xl px-3 py-3 sm:px-4">
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <Link to="/" className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="rounded-sm bg-primary px-2 font-display text-xl leading-tight text-primary-foreground sm:text-2xl">MARVEL</span>
-            <span className="font-display text-xl tracking-wide sm:text-2xl">TRACKER</span>
-          </Link>
+          <Logo />
           <div className="flex-1" />
           <Button variant="ghost" size="icon" className="size-8" onClick={toggle} aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}>{theme === "dark" ? <Sun /> : <Moon />}</Button>
           <Button asChild variant="ghost" size="sm"><Link to="/stats"><BarChart3 /> <span className="hidden sm:inline">الإحصائيات</span></Link></Button>

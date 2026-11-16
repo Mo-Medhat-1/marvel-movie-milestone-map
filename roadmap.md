@@ -1,6 +1,10 @@
-# Completion roadmap
-- [x] Show story/release ordering and essential picks.
-- [x] Add ratings and notes to item details.
-- [x] Show achievements and private-by-default progress sharing.
-- [x] Complete installation and offline support (cached pages work offline; native installation on the published site remains unverified).
-- [x] Run rule tests and guest browser checks (10 tests pass; Firebase account sync cannot be verified without an active sign-in).
+# Roadmap
+- [x] Story/release order, essentials, ratings, notes, achievements, sharing, install support.
+- [x] Logo, favicon, Google sign-in fallback, README and Firestore rules.
+
+## Later (planned, not started)
+- [ ] Community rank for every movie and series from user ratings.
+- [ ] Follow friends and compare progress.
+- [ ] Comments and reviews on each title, with reporting and removal.
+- [ ] Community-suggested summary videos per title, with voting.
+- [ ] Vote: "watch it fully or is the summary enough?" per title.

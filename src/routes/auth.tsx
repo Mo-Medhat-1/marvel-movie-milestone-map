@@ -27,7 +27,7 @@ const ERR: Record<string, string> = {
   "auth/email-already-in-use": "الإيميل ده مسجل قبل كده",
   "auth/weak-password": "الباسورد لازم 6 حروف على الأقل",
   "auth/invalid-email": "الإيميل مش صحيح",
-  "auth/popup-closed-by-user": "اتقفلت نافذة جوجل",
+  "auth/popup-closed-by-user": "اتقفلت نافذة جوجل. لو ما فتحتش معاك، جرّب شبكة تانية أو سجّل بالإيميل",
   "auth/network-request-failed": "مش قادرين نوصل لجوجل من شبكتك. جرّب شبكة تانية أو سجّل بالإيميل",
   "auth/unauthorized-domain": "الدومين ده مش مضاف في إعدادات Firebase",
 };
@@ -42,6 +42,14 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => { if (user) nav({ to: "/" }); }, [user, nav]);
+  // Surface errors from the full-page Google fallback after it returns here.
+  useEffect(() => {
+    (async () => {
+      const { auth } = await getFirebase();
+      const a = await import("firebase/auth");
+      await a.getRedirectResult(auth).catch((err) => toast.error(msg(err)));
+    })();
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

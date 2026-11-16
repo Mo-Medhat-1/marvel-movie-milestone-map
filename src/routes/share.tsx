@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Logo } from "@/components/Logo";
 import { ALL, decodeShare } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Poster } from "@/components/Poster";
@@ -26,7 +27,7 @@ function SharePage() {
   return <main className="mx-auto min-h-screen max-w-6xl px-4 py-8">
     <Button asChild variant="ghost"><Link to="/"><ArrowRight /> قائمتي</Link></Button>
     <div className="my-8 border-b pb-6">
-      <div className="font-display text-3xl text-primary" dir="ltr">MARVEL TRACKER</div>
+      <Logo size="lg" />
       <h1 className="mt-3 text-2xl font-bold">تقدم صديقك</h1>
       <p className="mt-2 text-muted-foreground">{finished.length} / {ALL.length} عمل مكتمل</p>
     </div>

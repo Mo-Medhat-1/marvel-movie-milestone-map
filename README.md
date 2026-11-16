@@ -1,28 +1,41 @@
-# Marvel Movie Milestone Map
+# Marvel Tracker
 
-دا موقع تاركر لافلام عالم مارفيل عايز اعيد بنائة تاني ب هوية افضل و ديزاين احسن و اعمل فية تسجيل دخول و بالايميل و ب جوجل و يحفظ التقدم بتاعك و الافلام اللي اتحملت و اللي لسة و هربطة ب فاير بيز 
+قائمة متابعة لأعمال عالم مارفل السينمائي بالترتيب الصحيح — علّم على اللي شفته أو سمعت ملخصه، وتابع تقدمك على كل أجهزتك.
 
-كل حاجة موجودة في ملف ال html و انا هعيد بنائة معاك ب رياكت ف عايزك تشوف كل حاجة و تقترح عليا اللي هنعملة
+A fan-made checklist for following the Marvel Cinematic Universe in the right order and tracking your progress across devices.
 
-This project was built with [Lovable](https://lovable.dev).
+> **تنبيه / Disclaimer:** مشروع معجبين غير رسمي. الموقع لا يعرض ولا يوفّر أي محتوى للمشاهدة أو التحميل. كل الأسماء والعلامات ملك أصحابها.
+> Unofficial fan project. No streaming or download content is provided. All names and trademarks belong to their owners.
 
-**Live app**: https://marvel-movie-milestone-map.lovable.app
+## المميزات / Features
+- ترتيب القصة وترتيب النزول، مع علامة "مهم للقصة".
+- علامات: عندي، شفته، سمعت الملخص (يتحسب كأنه اتشاف).
+- تقييم بالنجوم وملاحظات شخصية لكل عمل.
+- إحصائيات وشارات إنجاز ورابط مشاركة للقراءة فقط.
+- تسجيل دخول بالإيميل أو جوجل ومزامنة التقدم.
+- وضع فاتح وداكن، ويشتغل على الموبايل وقابل للتثبيت.
 
-## Build with Lovable
+## التقنيات / Stack
+React 19 · TanStack Start · Tailwind CSS v4 · Firebase (Auth + Firestore)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e5a476ef-b639-4fb5-a6f0-6a084d32a3f5).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
+## التشغيل محلياً / Local development
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install   # or npm install
+bun run dev   # or npm run dev
+bunx vitest run
 ```
+
+## إعداد Firebase / Firebase setup
+1. **Authentication → Sign-in method:** فعّل Email/Password و Google.
+2. **Authentication → Settings → Authorized domains:** أضف دومين الموقع المنشور.
+3. **Firestore rules:** انسخ محتوى [`firestore.rules`](./firestore.rules).
+4. إعدادات الويب العامة موجودة في `src/lib/firebase.ts` (مفاتيح Firebase للويب عامة بطبيعتها، والحماية من قواعد Firestore).
+
+### مشكلة تسجيل جوجل / Google sign-in issue
+لو نافذة جوجل ظهر فيها `ERR_NAME_NOT_RESOLVED` فالمشكلة في اتصال الجهاز أو الشبكة وليست في الموقع: جرّب شبكة تانية أو سجّل بالإيميل.
+
+## هيكل البيانات / Data shape
+`users/{uid}.progress = { d, w, r, n, s, m }` — متوافق مع نسخة HTML القديمة.
+
+## المساهمة / Contributing
+افتح Issue أو Pull Request. حافظ على أرقام العناصر في `src/lib/catalog.ts` كما هي عشان التقدم المحفوظ ما يضيعش.

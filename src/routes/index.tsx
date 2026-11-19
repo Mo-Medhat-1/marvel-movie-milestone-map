@@ -4,7 +4,7 @@ import { Play, Search } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ItemCard } from "@/components/ItemCard";
 import { ItemSheet } from "@/components/ItemSheet";
-import { SECTIONS, RELEASE, isEssential, itemStats, nextUp, totals, type Item } from "@/lib/catalog";
+import { SECTIONS, RELEASE, doomsdayItems, type DoomsdayPath, isEssential, itemStats, nextUp, totals, type Item } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,9 +33,14 @@ function Index() {
   const [q, setQ] = useState("");
   const [f, setF] = useState<F>("all");
   const [open, setOpen] = useState<Item | null>(null);
-  const [order, setOrder] = useState<"story" | "release">("story");
+  const [order, setOrder] = useState<"story" | "release" | "doomsday">("story");
+  const [path, setPath] = useState<DoomsdayPath>("short");
   const next = nextUp(p);
-  const sections = order === "story" ? SECTIONS : [...new Set(RELEASE.map((it) => it.y))].map((year) => ({ key: `year-${year}`, name: String(year), ar: "سنة الإصدار", items: RELEASE.filter((it) => it.y === year) }));
+  const ddItems = doomsdayItems(path);
+  const ddLeft = ddItems.filter((it) => !itemStats(p, it).done).length;
+  const sections = order === "story" ? SECTIONS
+    : order === "doomsday" ? [{ key: "doomsday", name: "Road to Avengers Doomsday", ar: `فاضلك ${ddLeft} عمل قبل Doomsday`, items: ddItems }]
+    : [...new Set(RELEASE.map((it) => it.y))].map((year) => ({ key: `year-${year}`, name: String(year), ar: "سنة الإصدار", items: RELEASE.filter((it) => it.y === year) }));
 
   const match = useMemo(() => {
     const qs = q.trim().toLowerCase();
@@ -74,7 +79,15 @@ function Index() {
           <div className="mb-3 flex w-fit max-w-full gap-1 rounded-md border p-1" role="group" aria-label="ترتيب الأعمال">
             <Button size="sm" variant={order === "story" ? "secondary" : "ghost"} aria-pressed={order === "story"} onClick={() => setOrder("story")}>ترتيب المتابعة</Button>
             <Button size="sm" variant={order === "release" ? "secondary" : "ghost"} aria-pressed={order === "release"} onClick={() => setOrder("release")}>حسب سنة الإصدار</Button>
+            <Button size="sm" variant={order === "doomsday" ? "secondary" : "ghost"} aria-pressed={order === "doomsday"} onClick={() => setOrder("doomsday")}>استعداد لـ Doomsday</Button>
           </div>
+          {order === "doomsday" && (
+            <div className="mb-3 flex w-fit max-w-full gap-1 overflow-x-auto rounded-md border p-1" role="group" aria-label="مسار Doomsday">
+              {([["short", "المختصر", 17], ["recommended", "الموصى به", 23], ["full", "الكامل", 32]] as const).map(([k, l, n]) => (
+                <Button key={k} size="sm" variant={path === k ? "default" : "ghost"} aria-pressed={path === k} onClick={() => setPath(k)}>{l} ({n})</Button>
+              ))}
+            </div>
+          )}
           <div className="relative">
             <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث باسم الفيلم أو رقمه..." className="ps-9" />
@@ -94,7 +107,7 @@ function Index() {
           return (
             <section key={sec.key} id={sec.key} className="mt-10">
               <div className="mb-4 flex items-end gap-4 border-s-4 border-primary ps-3">
-                <span className="shrink-0 font-display text-4xl sm:text-5xl leading-none text-primary/30">{order === "release" ? "•" : i < 6 ? String(i + 1).padStart(2, "0") : "+"}</span>
+                <span className="shrink-0 font-display text-4xl sm:text-5xl leading-none text-primary/30">{order !== "story" ? "•" : i < 6 ? String(i + 1).padStart(2, "0") : "+"}</span>
                 <div className="min-w-0 flex-1">
                   <div className="text-xs text-muted-foreground">{sec.ar}</div>
                   <h2 className="truncate font-display text-lg tracking-wide sm:text-2xl" dir="ltr">{sec.name}</h2>

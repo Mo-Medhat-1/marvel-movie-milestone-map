@@ -1,5 +1,5 @@
 import { CircleCheck, Circle, Headphones, ListChecks, Minus, Plus, Star } from "lucide-react";
-import { SECTIONS, itemStats, keysOf, ratingOf, noteOf, isEssential, type Item } from "@/lib/catalog";
+import { SECTIONS, itemStats, keysOf, ratingOf, noteOf, isEssential, doomsdayWhy, type Item } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ export function ItemSheet({ it, onClose }: { it: Item | null; onClose: () => voi
                 <p className="mb-4 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">دي قائمة متابعة بس: علّم على اللي عندك واللي شفته. الموقع مش بيعرض أو بيحمّل أي محتوى.</p>
                 <div className="mx-auto w-40 sm:w-48"><Poster it={it} url={posters[it.id]} /></div>
                 {isEssential(it) && <p className="mt-3 flex items-center justify-center gap-1 text-sm font-bold text-accent"><Star className="size-4" /> مهم للقصة</p>}
+                {doomsdayWhy(it) && <p className="mt-2 text-center text-sm text-muted-foreground">قبل Doomsday: {doomsdayWhy(it)}</p>}
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <Button role="checkbox" aria-checked={s.downloaded} variant={s.downloaded ? "secondary" : "outline"} onClick={() => setAll(it, "d", !s.downloaded)}>{s.downloaded ? <CircleCheck className="text-info" /> : <Circle />} عندي{it.e ? ` ${s.dn}/${s.n}` : ""}</Button>
                   <Button role="checkbox" aria-checked={s.watched} variant={s.watched ? "secondary" : "outline"} onClick={() => setAll(it, "w", !s.watched)}>{s.watched ? <CircleCheck className="text-primary" /> : <Circle />} شفته{it.e ? ` ${s.wn}/${s.n}` : ""}</Button>

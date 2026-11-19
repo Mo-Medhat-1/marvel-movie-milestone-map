@@ -1,4 +1,4 @@
-import { RAW } from "./catalog-data";
+import { RAW, ADDED } from "./catalog-data";
 
 export type Item = { id: number; t: string; y: number; e: number; no: number; main: boolean };
 export type Section = { key: string; name: string; ar: string; items: Item[] };
@@ -24,7 +24,14 @@ export const SECTIONS: Section[] = RAW.map(([name, list], si) => ({
     return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6 };
   }),
 }));
+const LEGACY_COUNT = gid;
+ADDED.forEach(([si, r]) => {
+  const [t = "", y = "0", e = "0"] = r.split("|");
+  SECTIONS[si]!.items.push({ id: gid++, t, y: +y, e: +e || 0, no: gid, main: true });
+});
+export { LEGACY_COUNT };
 export const ALL: Item[] = SECTIONS.flatMap((s) => s.items);
+export const byTitle = (t: string) => ALL.find((it) => it.t === t);
 
 export type Progress = {
   d: Record<string, 1>;
@@ -72,7 +79,11 @@ const ESSENTIAL = new Set([
   "WandaVision", "Loki Season 1", "Spider-Man No Way Home", "Doctor Strange in the Multiverse of Madness",
   "Loki Season 2", "The Marvels", "Deadpool & Wolverine", "Captain America Brave New World", "Thunderbolts*",
   "Fantastic Four First Steps", "Avengers Doomsday", "Avengers Secret Wars",
+  "Thor", "Iron Man 3", "Ant-Man", "Guardians of the Galaxy Vol 2", "Spider-Man Homecoming", "Ant-Man and the Wasp",
+  "Spider-Man Far From Home", "The Falcon and the Winter Soldier", "Black Panther Wakanda Forever", "Agatha All Along",
+  "Daredevil Born Again Season 1",
 ]);
+export const ESSENTIAL_TITLES = [...ESSENTIAL];
 export const isEssential = (it: Item) => ESSENTIAL.has(it.t);
 
 // Release order: stable sort by year (catalog order is the story/watch order).
@@ -113,3 +124,45 @@ export function decodeShare(code: string): Set<number> {
   } catch {}
   return out;
 }
+
+// Doomsday prep: our own editorial picks, array order = watch order.
+export type DoomsdayPriority = "essential" | "recommended" | "optional";
+const DD: [string, DoomsdayPriority, string][] = [
+  ["Iron Man", "optional", "بداية العالم وأصل توني ستارك"],
+  ["Captain America The First Avenger", "essential", "أصل ستيف وخيوط كتير بترجع بعدين"],
+  ["The Avengers", "essential", "أول تجمّع للفريق"],
+  ["Captain America The Winter Soldier", "optional", "خلفية باكي وSHIELD"],
+  ["Guardians of the Galaxy", "optional", "الجانب الفضائي من العالم"],
+  ["Avengers Age of Ultron", "optional", "أصل فيجن، مفيد قبل VisionQuest"],
+  ["Captain America Civil War", "optional", "انقسام الأبطال"],
+  ["Doctor Strange", "optional", "أساس السحر"],
+  ["Thor Ragnarok", "optional", "تحوّل ثور ولوكي"],
+  ["Black Panther", "optional", "تمهيد لـ Wakanda Forever"],
+  ["Avengers Infinity War", "essential", "الخسارة الكبيرة اللي القصة بتتبني عليها"],
+  ["Avengers Endgame", "essential", "بيقفل الحكاية الأولى ويفسّر اللي بعدها"],
+  ["WandaVision", "recommended", "خط واندا وفيجن"],
+  ["The Falcon and the Winter Soldier", "recommended", "إزاي سام بقى كابتن أمريكا"],
+  ["Loki Season 1", "essential", "بداية الأكوان المتعددة"],
+  ["Shang-Chi and the Legend of the Ten Rings", "essential", "بطل جديد هيكون له دور"],
+  ["Spider-Man No Way Home", "essential", "الأكوان بتتقاطع لأول مرة"],
+  ["Doctor Strange in the Multiverse of Madness", "essential", "السفر بين الأكوان"],
+  ["Thor Love and Thunder", "recommended", "آخر ظهور لثور"],
+  ["Black Panther Wakanda Forever", "essential", "وضع واكاندا الحالي"],
+  ["Ant-Man and the Wasp Quantumania", "optional", "خلفية عالم الكوانتم"],
+  ["Loki Season 2", "essential", "حال الأكوان المتعددة دلوقتي"],
+  ["The Marvels", "recommended", "مشهد ختامي بيربط بعالم X-Men"],
+  ["X-Men", "essential", "أبطال X-Men القدام راجعين"],
+  ["X2", "essential", "تكملة حكاية X-Men القديمة"],
+  ["X-Men Days of Future Past", "recommended", "بيغيّر مصير الثلاثية القديمة"],
+  ["Deadpool & Wolverine", "essential", "عالم Fox بيدخل الحكاية"],
+  ["Captain America Brave New World", "essential", "سام كابتن أمريكا والوضع الحالي"],
+  ["Thunderbolts*", "essential", "فريق جديد بيتكوّن"],
+  ["Fantastic Four First Steps", "essential", "عائلة الأربعة المذهلين وصلت"],
+  ["Spider-Man Brand New Day", "recommended", "آخر فيلم قبل Doomsday"],
+  ["VisionQuest", "essential", "نهاية رحلة فيجن قبل الفيلم"],
+];
+export const DOOMSDAY = DD.map(([t, priority, why]) => ({ id: byTitle(t)!.id, priority, why }));
+export type DoomsdayPath = "short" | "recommended" | "full";
+export const doomsdayItems = (path: DoomsdayPath): Item[] =>
+  DOOMSDAY.filter((d) => path === "full" || d.priority === "essential" || (path === "recommended" && d.priority === "recommended")).map((d) => ALL.find((it) => it.id === d.id)!);
+export const doomsdayWhy = (it: Item) => DOOMSDAY.find((d) => d.id === it.id)?.why;

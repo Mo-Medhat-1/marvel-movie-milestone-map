@@ -17,7 +17,7 @@ describe("summary counts as done", () => {
 describe("new features", () => {
   it("release order preserves all legacy IDs and sorts by year", () => {
     expect(RELEASE.map((item) => item.y)).toEqual(ALL.map((item) => item.y).sort((a, b) => a - b));
-    expect(RELEASE.map((item) => item.id).sort((a, b) => a - b)).toEqual(ALL.map((item) => item.id));
+    expect(RELEASE.map((item) => item.id).sort((a, b) => a - b)).toEqual(ALL.map((item) => item.id).sort((a, b) => a - b));
   });
   it("marks Iron Man essential but not The Incredible Hulk", () => {
     expect(ALL.filter(isEssential).some((item) => item.t === "Iron Man")).toBe(true);
@@ -58,5 +58,30 @@ describe("new features", () => {
     expect(achievements(p).find((a) => a.key === "s0")!.got).toBe(false);
     p.r[SECTIONS[0]!.items[0]!.id] = 1;
     expect(achievements(p).find((a) => a.key === "s0")!.got).toBe(true);
+  });
+});
+
+describe("doomsday prep and essentials", async () => {
+  const c = await import("@/lib/catalog");
+  it("paths have 17 / 23 / 32 works", () => {
+    expect(c.doomsdayItems("short").length).toBe(17);
+    expect(c.doomsdayItems("recommended").length).toBe(23);
+    expect(c.doomsdayItems("full").length).toBe(32);
+  });
+  it("every doomsday entry is a unique catalog work with a reason", () => {
+    expect(new Set(c.DOOMSDAY.map((d) => d.id)).size).toBe(32);
+    expect(c.DOOMSDAY.every((d) => d.why.length > 0 && c.ALL.some((it) => it.id === d.id))).toBe(true);
+  });
+  it("legacy IDs are unchanged and new works get new IDs", () => {
+    expect(c.LEGACY_COUNT).toBe(114);
+    expect(c.byTitle("Iron Man")!.id).toBe(0);
+    expect(c.byTitle("Wonder Man")!.id).toBeGreaterThanOrEqual(114);
+  });
+  it("story star covers Thor and Agatha but not Quantumania or Secret Invasion", () => {
+    const ess = c.ALL.filter(c.isEssential).map((it) => it.t);
+    expect(ess).toContain("Thor");
+    expect(ess).toContain("Agatha All Along");
+    expect(ess).not.toContain("Ant-Man and the Wasp Quantumania");
+    expect(ess).not.toContain("Secret Invasion");
   });
 });

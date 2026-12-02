@@ -75,7 +75,7 @@ function Index() {
           <p className="mt-3 text-center text-xs text-muted-foreground">تقدمك محفوظ على الجهاز ده بس. سجّل دخول عشان يتحفظ على حسابك.</p>
         )}
 
-        <div className="z-20 md:sticky md:top-[118px] -mx-3 mt-6 bg-background/90 px-3 sm:-mx-4 sm:px-4 py-3 backdrop-blur">
+        <div className="mt-6 py-3">
           <div className="mb-3 flex w-fit max-w-full gap-1 rounded-md border p-1" role="group" aria-label="ترتيب الأعمال">
             <Button size="sm" variant={order === "story" ? "secondary" : "ghost"} aria-pressed={order === "story"} onClick={() => setOrder("story")}>ترتيب المتابعة</Button>
             <Button size="sm" variant={order === "release" ? "secondary" : "ghost"} aria-pressed={order === "release"} onClick={() => setOrder("release")}>حسب سنة الإصدار</Button>

@@ -1,5 +1,5 @@
 import { Circle, CircleCheck, Headphones, Star } from "lucide-react";
-import { isEssential, itemStats, ratingOf, type Item } from "@/lib/catalog";
+import { isDoomsdayEssential, isEssential, itemStats, ratingOf, type Item } from "@/lib/catalog";
 import { Button } from "@/components/ui/button";
 import { useTracker } from "@/lib/tracker";
 import { Poster } from "./Poster";
@@ -25,7 +25,10 @@ export function ItemCard({ it, onOpen }: { it: Item; onOpen: () => void }) {
         <div className="relative">
           <Poster it={it} url={posters[it.id]} />
           <span className="absolute start-2 top-2 rounded-sm bg-primary px-1.5 font-display text-sm text-primary-foreground">#{it.no}</span>
-          {it.e > 0 && <span className="absolute end-2 top-2 rounded-sm bg-background/80 px-1.5 text-[10px] font-bold">مسلسل</span>}
+          <div className="absolute end-2 top-2 flex flex-col items-end gap-1">
+            {it.e > 0 && <span className="rounded-sm bg-background/80 px-1.5 text-[10px] font-bold">مسلسل</span>}
+            {isDoomsdayEssential(it) && <span className="rounded-sm bg-primary px-1.5 font-display text-[10px] tracking-wide text-primary-foreground">DOOMSDAY</span>}
+          </div>
           {s.done && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/50">
               <span className="stamp rounded px-3 py-1 text-base sm:text-lg">{s.watched ? "WATCHED" : "SUMMARY"}</span>

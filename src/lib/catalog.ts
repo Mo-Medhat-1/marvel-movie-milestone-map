@@ -1,6 +1,6 @@
 import { RAW, ADDED } from "./catalog-data";
 
-export type Item = { id: number; t: string; y: number; e: number; no: number; main: boolean };
+export type Item = { id: number; t: string; y: number; e: number; no: number; main: boolean; sortOrder: number };
 export type Section = { key: string; name: string; ar: string; items: Item[] };
 
 const AR: Record<string, string> = {
@@ -21,14 +21,36 @@ export const SECTIONS: Section[] = RAW.map(([name, list], si) => ({
   items: list.map((r, i) => {
     const [t = "", y = "0", e = "0"] = r.split("|");
     gid++;
-    return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6 };
+    return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6, sortOrder: 0 };
   }),
 }));
 const LEGACY_COUNT = gid;
 ADDED.forEach(([si, r]) => {
   const [t = "", y = "0", e = "0"] = r.split("|");
-  SECTIONS[si]!.items.push({ id: gid++, t, y: +y, e: +e || 0, no: gid, main: true });
+  SECTIONS[si]!.items.push({ id: gid++, t, y: +y, e: +e || 0, no: gid, main: true, sortOrder: 0 });
 });
+
+// Display order (ORDER 2) for phases 4-6. Only placement and sortOrder change; IDs never do.
+const DISPLAY: Record<number, string[]> = {
+  3: ["WandaVision", "The Falcon and the Winter Soldier", "Loki Season 1", "Black Widow", "What If...? Season 1",
+    "Shang-Chi and the Legend of the Ten Rings", "Eternals", "Hawkeye", "Spider-Man", "Spider-Man 2", "Spider-Man 3",
+    "The Amazing Spider-Man", "The Amazing Spider-Man 2", "Venom", "Venom Let There Be Carnage", "Spider-Man No Way Home",
+    "Moon Knight", "Doctor Strange in the Multiverse of Madness", "Ms Marvel", "Thor Love and Thunder",
+    "She-Hulk Attorney at Law", "Werewolf by Night", "Black Panther Wakanda Forever", "The Guardians of the Galaxy Holiday Special"],
+  4: ["Ant-Man and the Wasp Quantumania", "Guardians of the Galaxy Vol 3", "Secret Invasion", "Loki Season 2", "The Marvels",
+    "What If...? Season 2", "Echo", "X-Men", "X2", "X-Men The Last Stand", "X-Men Origins Wolverine", "X-Men First Class",
+    "The Wolverine", "X-Men Days of Future Past", "Deadpool", "X-Men Apocalypse", "Logan", "Deadpool 2", "Dark Phoenix",
+    "The New Mutants", "Deadpool & Wolverine", "Agatha All Along", "What If...? Season 3", "Captain America Brave New World",
+    "Daredevil Born Again Season 1", "Thunderbolts*", "Ironheart"],
+  5: ["Fantastic Four First Steps", "Wonder Man", "Daredevil Born Again Season 2", "The Punisher One Last Kill",
+    "Spider-Man Brand New Day", "VisionQuest", "Avengers Doomsday", "Avengers Secret Wars"],
+};
+{
+  const pool = new Map([3, 4, 5].flatMap((si) => SECTIONS[si]!.items.map((it) => [it.t, it] as const)));
+  for (const [si, titles] of Object.entries(DISPLAY)) SECTIONS[+si]!.items = titles.map((t) => pool.get(t)!);
+  let order = 0;
+  SECTIONS.forEach((s, si) => s.items.forEach((it, i) => { it.sortOrder = order++; it.no = si < 6 ? order : i + 1; }));
+}
 export { LEGACY_COUNT };
 export const ALL: Item[] = SECTIONS.flatMap((s) => s.items);
 export const byTitle = (t: string) => ALL.find((it) => it.t === t);
@@ -81,7 +103,7 @@ const ESSENTIAL = new Set([
   "Fantastic Four First Steps", "Avengers Doomsday", "Avengers Secret Wars",
   "Thor", "Iron Man 3", "Ant-Man", "Guardians of the Galaxy Vol 2", "Spider-Man Homecoming", "Ant-Man and the Wasp",
   "Spider-Man Far From Home", "The Falcon and the Winter Soldier", "Black Panther Wakanda Forever", "Agatha All Along",
-  "Daredevil Born Again Season 1",
+  "Daredevil Born Again Season 1", "Shang-Chi and the Legend of the Ten Rings", "VisionQuest",
 ]);
 export const ESSENTIAL_TITLES = [...ESSENTIAL];
 export const isEssential = (it: Item) => ESSENTIAL.has(it.t);
@@ -166,3 +188,4 @@ export type DoomsdayPath = "short" | "recommended" | "full";
 export const doomsdayItems = (path: DoomsdayPath): Item[] =>
   DOOMSDAY.filter((d) => path === "full" || d.priority === "essential" || (path === "recommended" && d.priority === "recommended")).map((d) => ALL.find((it) => it.id === d.id)!);
 export const doomsdayWhy = (it: Item) => DOOMSDAY.find((d) => d.id === it.id)?.why;
+export const isDoomsdayEssential = (it: Item) => DOOMSDAY.some((d) => d.id === it.id && d.priority === "essential");

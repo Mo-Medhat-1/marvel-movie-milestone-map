@@ -118,6 +118,10 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
   * {
     border-color: var(--color-border);
   }

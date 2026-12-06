@@ -119,7 +119,13 @@
 
 @layer base {
   html {
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 56px;
+  }
+
+  @media (max-width: 639px) {
+    html {
+      scroll-padding-top: 52px;
+    }
   }
 
   * {

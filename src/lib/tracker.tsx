@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { User } from "firebase/auth";
-import { ALL, freshProgress, keysOf, type Item, type Progress } from "./catalog";
+import { ALL, STORY_ORDER, freshProgress, keysOf, type Item, type Progress } from "./catalog";
 import { getFirebase } from "./firebase";
 
 const LOCAL = "marvel_tracker_v1";
@@ -116,7 +116,7 @@ export function TrackerProvider({ children }: { children: ReactNode }) {
     ready, user, p, posters,
     setKey: (t, k, on) => update((q) => toggle(q, t, k, on)),
     setAll: (it, t, on) => update((q) => keysOf(q, it).forEach((k) => toggle(q, t, k, on))),
-    markUpTo: (id) => update((q) => { const end = ALL.findIndex((it) => it.id === id); ALL.slice(0, end + 1).forEach((it) => keysOf(q, it).forEach((k) => { q.d[k] = 1; q.w[k] = 1; })); }),
+    markUpTo: (id) => update((q) => { const end = STORY_ORDER.findIndex((it) => it.id === id); if (end >= 0) STORY_ORDER.slice(0, end + 1).forEach((it) => keysOf(q, it).forEach((k) => { q.d[k] = 1; q.w[k] = 1; })); }),
     adjustEps: (it, delta) => update((q) => { q.n[it.id] = Math.max(1, (q.n[it.id] ?? it.e) + delta); }),
     setRating: (it, stars) => update((q) => { q.s ??= {}; const value = Math.max(0, Math.min(5, Math.round(stars))); if (value) q.s[it.id] = value; else delete q.s[it.id]; }),
     setNote: (it, note) => update((q) => { q.m ??= {}; if (note) q.m[it.id] = note; else delete q.m[it.id]; }),

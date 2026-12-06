@@ -21,13 +21,13 @@ export const SECTIONS: Section[] = RAW.map(([name, list], si) => ({
   items: list.map((r, i) => {
     const [t = "", y = "0", e = "0"] = r.split("|");
     gid++;
-    return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6, sortOrder: 0 };
+    return { id: gid - 1, t, y: +y, e: +e || 0, no: si < 6 ? gid : i + 1, main: si < 6, sortOrder: si * 10000 + i };
   }),
 }));
 const LEGACY_COUNT = gid;
 ADDED.forEach(([si, r]) => {
   const [t = "", y = "0", e = "0"] = r.split("|");
-  SECTIONS[si]!.items.push({ id: gid++, t, y: +y, e: +e || 0, no: gid, main: true, sortOrder: 0 });
+  SECTIONS[si]!.items.push({ id: gid++, t, y: +y, e: +e || 0, no: gid, main: true, sortOrder: si * 10000 + SECTIONS[si]!.items.length });
 });
 
 // Display order (ORDER 2) for phases 4-6. Only placement and sortOrder change; IDs never do.
@@ -45,15 +45,21 @@ const DISPLAY: Record<number, string[]> = {
   5: ["Fantastic Four First Steps", "Wonder Man", "Daredevil Born Again Season 2", "The Punisher One Last Kill",
     "Spider-Man Brand New Day", "VisionQuest", "Avengers Doomsday", "Avengers Secret Wars"],
 };
-{
-  const pool = new Map([3, 4, 5].flatMap((si) => SECTIONS[si]!.items.map((it) => [it.t, it] as const)));
-  for (const [si, titles] of Object.entries(DISPLAY)) SECTIONS[+si]!.items = titles.map((t) => pool.get(t)!);
-  let order = 0;
-  SECTIONS.forEach((s, si) => s.items.forEach((it, i) => { it.sortOrder = order++; it.no = si < 6 ? order : i + 1; }));
-}
+const DISPLAY_SORT = new Map<string, number>();
+Object.entries(DISPLAY).forEach(([sectionIndex, titles]) => {
+  titles.forEach((title, position) => DISPLAY_SORT.set(title, Number(sectionIndex) * 10000 + position));
+});
+SECTIONS.forEach((section, si) => section.items.forEach((it, i) => {
+  it.sortOrder = DISPLAY_SORT.get(it.t) ?? si * 10000 + i;
+}));
 export { LEGACY_COUNT };
 export const ALL: Item[] = SECTIONS.flatMap((s) => s.items);
 export const byTitle = (t: string) => ALL.find((it) => it.t === t);
+export const STORY_ORDER: Item[] = [...ALL].sort((a, b) => a.sortOrder - b.sortOrder);
+export const DISPLAY_SECTIONS: Section[] = SECTIONS.map((section, si) => ({
+  ...section,
+  items: STORY_ORDER.filter((it) => Math.floor(it.sortOrder / 10000) === si),
+}));
 
 export type Progress = {
   d: Record<string, 1>;
@@ -91,7 +97,7 @@ export function totals(p: Progress, items: Item[] = ALL) {
   return { n, d, w, items: items.length, items_w, items_d, pw: n ? Math.round((w / n) * 100) : 0, pd: n ? Math.round((d / n) * 100) : 0 };
 }
 
-export const nextUp = (p: Progress) => ALL.find((it) => !itemStats(p, it).done);
+export const nextUp = (p: Progress) => STORY_ORDER.find((it) => !itemStats(p, it).done);
 
 // "Essential for the story" picks, by title, for viewers in a hurry.
 const ESSENTIAL = new Set([
@@ -109,7 +115,7 @@ export const ESSENTIAL_TITLES = [...ESSENTIAL];
 export const isEssential = (it: Item) => ESSENTIAL.has(it.t);
 
 // Release order: stable sort by year (catalog order is the story/watch order).
-export const RELEASE: Item[] = [...ALL].sort((a, b) => a.y - b.y);
+export const RELEASE: Item[] = [...ALL].sort((a, b) => a.y - b.y || a.sortOrder - b.sortOrder);
 
 export const ratingOf = (p: Progress, it: Item) => p.s?.[it.id] ?? 0;
 export const noteOf = (p: Progress, it: Item) => p.m?.[it.id] ?? "";
@@ -123,7 +129,7 @@ export function achievements(p: Progress): Achievement[] {
     { key: "ten", label: "متابع", desc: "خلّصت 10 أعمال", got: t.items_w >= 10 },
     { key: "fifty", label: "خبير", desc: "خلّصت 50 عمل", got: t.items_w >= 50 },
     { key: "ess", label: "فاهم القصة", desc: "خلّصت كل الأعمال المهمة", got: ess.every((it) => itemStats(p, it).done) },
-    ...SECTIONS.slice(0, 6).map((s) => ({ key: s.key, label: `خلّصت ${s.ar}`, desc: s.name, got: s.items.every((it) => itemStats(p, it).done) })),
+    ...DISPLAY_SECTIONS.slice(0, 6).map((s) => ({ key: s.key, label: `خلّصت ${s.ar}`, desc: s.name, got: s.items.every((it) => itemStats(p, it).done) })),
     { key: "all", label: "أسطورة", desc: "خلّصت كل حاجة", got: t.items_w === t.items },
   ];
   return list;

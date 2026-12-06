@@ -4,7 +4,7 @@ import { Play, Search } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ItemCard } from "@/components/ItemCard";
 import { ItemSheet } from "@/components/ItemSheet";
-import { SECTIONS, RELEASE, doomsdayItems, type DoomsdayPath, isEssential, itemStats, nextUp, totals, type Item } from "@/lib/catalog";
+import { DISPLAY_SECTIONS, RELEASE, doomsdayItems, type DoomsdayPath, isEssential, itemStats, nextUp, totals, type Item } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ function Index() {
   const next = nextUp(p);
   const ddItems = doomsdayItems(path);
   const ddLeft = ddItems.filter((it) => !itemStats(p, it).done).length;
-  const sections = order === "story" ? SECTIONS
+  const sections = order === "story" ? DISPLAY_SECTIONS
     : order === "doomsday" ? [{ key: "doomsday", name: "Road to Avengers Doomsday", ar: `فاضلك ${ddLeft} عمل قبل Doomsday`, items: ddItems }]
     : [...new Set(RELEASE.map((it) => it.y))].map((year) => ({ key: `year-${year}`, name: String(year), ar: "سنة الإصدار", items: RELEASE.filter((it) => it.y === year) }));
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProgressBar } from "@/components/ProgressBar";
-import { ALL, SECTIONS, achievements, encodeShare, itemStats, totals } from "@/lib/catalog";
+import { ALL, DISPLAY_SECTIONS, achievements, encodeShare, itemStats, totals } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +63,7 @@ function Stats() {
         </div>
         <h2 className="mt-10 mb-4 text-lg font-bold">التقدم في كل مرحلة</h2>
         <div className="space-y-5 rounded-lg border bg-card p-5">
-          {SECTIONS.map((s) => {
+          {DISPLAY_SECTIONS.map((s) => {
             const x = totals(p, s.items);
             return (
               <div key={s.key}>

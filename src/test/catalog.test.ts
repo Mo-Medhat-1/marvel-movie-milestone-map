@@ -63,6 +63,11 @@ describe("new features", () => {
 
 describe("doomsday prep and essentials", async () => {
   const c = await import("@/lib/catalog");
+  const item = (title: string) => {
+    const found = c.byTitle(title);
+    if (!found) throw new Error(`Missing catalog item: ${title}`);
+    return found;
+  };
   it("paths have 17 / 23 / 32 works", () => {
     expect(c.doomsdayItems("short").length).toBe(17);
     expect(c.doomsdayItems("recommended").length).toBe(23);
@@ -85,18 +90,18 @@ describe("doomsday prep and essentials", async () => {
     expect(ess).not.toContain("Secret Invasion");
   });
   it("story star includes Shang-Chi and VisionQuest", () => {
-    expect(c.isEssential(c.byTitle("Shang-Chi and the Legend of the Ten Rings")!)).toBe(true);
-    expect(c.isEssential(c.byTitle("VisionQuest")!)).toBe(true);
+    expect(c.isEssential(item("Shang-Chi and the Legend of the Ten Rings"))).toBe(true);
+    expect(c.isEssential(item("VisionQuest"))).toBe(true);
   });
   it("Doomsday badge covers X-Men and X2", () => {
-    expect(c.isDoomsdayEssential(c.byTitle("X-Men")!)).toBe(true);
-    expect(c.isDoomsdayEssential(c.byTitle("X2")!)).toBe(true);
+    expect(c.isDoomsdayEssential(item("X-Men"))).toBe(true);
+    expect(c.isDoomsdayEssential(item("X2"))).toBe(true);
   });
 });
 
 describe("ORDER 2 display order", async () => {
   const c = await import("@/lib/catalog");
-  const titles = (si: number) => c.SECTIONS[si]!.items.map((it) => it.t);
+  const titles = (si: number) => c.DISPLAY_SECTIONS[si]?.items.map((it) => it.t) ?? [];
   const before = (s: string[], a: string, b: string) => expect(s.indexOf(a)).toBeLessThan(s.indexOf(b));
   it("phase four fixes", () => {
     before(titles(3), "Loki Season 1", "Black Widow");
@@ -115,7 +120,7 @@ describe("ORDER 2 display order", async () => {
     expect(titles(5)).toEqual(["Fantastic Four First Steps", "Wonder Man", "Daredevil Born Again Season 2", "The Punisher One Last Kill", "Spider-Man Brand New Day", "VisionQuest", "Avengers Doomsday", "Avengers Secret Wars"]);
   });
   it("IDs unchanged: Iron Man 0, Ironheart keeps legacy id, no duplicates", () => {
-    expect(c.byTitle("Ironheart")!.id).toBe(73);
+    expect(c.byTitle("Ironheart")?.id).toBe(73);
     expect(new Set(c.ALL.map((it) => it.id)).size).toBe(c.ALL.length);
     expect(c.ALL.length).toBe(118);
   });

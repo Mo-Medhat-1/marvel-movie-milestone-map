@@ -1,5 +1,5 @@
 import { CircleCheck, Circle, Headphones, ListChecks, Minus, Plus, Star } from "lucide-react";
-import { SECTIONS, itemStats, keysOf, ratingOf, noteOf, isEssential, doomsdayWhy, type Item } from "@/lib/catalog";
+import { DISPLAY_SECTIONS, itemStats, keysOf, ratingOf, noteOf, isDoomsdayEssential, isEssential, doomsdayWhy, type Item } from "@/lib/catalog";
 import { useTracker } from "@/lib/tracker";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ export function ItemSheet({ it, onClose }: { it: Item | null; onClose: () => voi
       <SheetContent side="left" className="w-full overflow-y-auto sm:max-w-md">
         {it && (() => {
           const s = itemStats(p, it);
-          const sec = SECTIONS.find((x) => x.items.includes(it));
+          const sec = DISPLAY_SECTIONS.find((x) => x.items.some((entry) => entry.id === it.id));
           return (
             <>
               <SheetHeader>
@@ -25,6 +25,7 @@ export function ItemSheet({ it, onClose }: { it: Item | null; onClose: () => voi
                 <p className="mb-4 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">دي قائمة متابعة بس: علّم على اللي عندك واللي شفته. الموقع مش بيعرض أو بيحمّل أي محتوى.</p>
                 <div className="mx-auto w-40 sm:w-48"><Poster it={it} url={posters[it.id]} /></div>
                 {isEssential(it) && <p className="mt-3 flex items-center justify-center gap-1 text-sm font-bold text-accent"><Star className="size-4" /> مهم للقصة</p>}
+                {isDoomsdayEssential(it) && <p className="mt-2 text-center font-display text-xs tracking-wide text-primary">DOOMSDAY</p>}
                 {doomsdayWhy(it) && <p className="mt-2 text-center text-sm text-muted-foreground">قبل Doomsday: {doomsdayWhy(it)}</p>}
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <Button role="checkbox" aria-checked={s.downloaded} variant={s.downloaded ? "secondary" : "outline"} onClick={() => setAll(it, "d", !s.downloaded)}>{s.downloaded ? <CircleCheck className="text-info" /> : <Circle />} عندي{it.e ? ` ${s.dn}/${s.n}` : ""}</Button>

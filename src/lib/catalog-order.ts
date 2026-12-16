@@ -30,6 +30,15 @@ export const PHASE_ORDER: string[][] = [
 
 export const EXTRA_SECTION_ORDER = ["s6", "s7", "s8", "s11", "s9", "s10"];
 
+export const EXTRA_GROUP_ORDER: Record<string, string[]> = {
+  "s6": ["Morbius|2022", "Madame Web|2024", "Kraven the Hunter|2024"],
+  "s7": ["Blade II|2002", "Hulk|2003", "Blade Trinity|2004", "Punisher|2004", "Fantastic Four Rise of the Silver Surfer|2007", "Ghost Rider|2007", "Ghost Rider Spirit of Vengeance|2011", "Fantastic Four|2015"],
+  "s8": ["Jessica Jones Season 1|2015", "Luke Cage Season 1|2016", "Iron Fist Season 1|2017", "The Punisher Season 1|2017", "Jessica Jones Season 2|2018", "Luke Cage Season 2|2018", "Iron Fist Season 2|2018", "The Punisher Season 2|2019", "Jessica Jones Season 3|2019"],
+  "s11": ["Agents of S.H.I.E.L.D.|2013", "Agent Carter Series|2015", "Inhumans|2017"],
+  "s9": ["The Consultant|2011", "A Funny Thing Happened on the Way to Thor's Hammer|2011", "Item 47|2012", "Agent Carter|2013"],
+  "s10": ["Spider-Man Into the Spider-Verse|2018", "Spider-Man Across the Spider-Verse|2023"],
+};
+
 export const MOVED_EXTRA_KEYS = new Set([
   "All Hail the King|2014", "Venom The Last Dance|2024", "Blade|1998", "Daredevil|2003", "Elektra|2005",
   "Fantastic Four|2005", "Daredevil Season 1|2015", "Daredevil Season 2|2016", "The Defenders|2017", "Daredevil Season 3|2018",
